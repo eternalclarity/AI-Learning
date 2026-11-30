@@ -44,12 +44,11 @@ class AgentsLLm:
 
             # 处理流式响应
             collected_content = []  # 创建一个空列表，用来保存每次收到的文本片段
+
             # 不断从流式响应 response 中取出数据块，每次取出的数据块叫 chunk
             for chunk in response:
                 content = chunk.choices[0].delta.content or "" # 取出当前数据块里新增的文本
-                print(content, end="", flush=True) # 把当前文本打印到终端, flush=True：立即刷新输出缓冲区，让文字及时显示
                 collected_content.append(content)
-            print() # 流式输出后换行
             return "".join(collected_content)
 
         except Exception as e:
