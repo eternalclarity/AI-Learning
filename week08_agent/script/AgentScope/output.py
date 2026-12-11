@@ -1,5 +1,5 @@
 """
-结构化输出约束
+结构化输出约束, Pydantic 模型，强制 LLM 按固定结构输出
 """
 
 from typing import Literal, Optional
@@ -8,7 +8,7 @@ from agentscope.agent import AgentBase
 
 
 class DiscussionModel(BaseModel):
-    """讨论阶段输出格式"""
+    """狼人讨论阶段输出格式"""
 
     reach_agreement: bool = Field(
         description="是否已经达成一致意见"
@@ -27,7 +27,7 @@ class DiscussionModel(BaseModel):
 
 
 def get_vote_model(agents: list[AgentBase]) -> type[BaseModel]:  # type[] 返回的类本身
-    """ 定义投票模型 """
+    """ 白天投票阶段输出格式 """
 
     # 在函数中定义一个类并返回这个类，因为随着游戏的进行，存活玩家在不断变化
     class VoteModel(BaseModel):
@@ -51,7 +51,7 @@ def get_vote_model(agents: list[AgentBase]) -> type[BaseModel]:  # type[] 返回
 
 
 class WerewolfKillModel(BaseModel):
-    """狼人杀击杀决策"""
+    """狼人杀击杀决策阶段输出格式"""
     target: str = Field(
         description="要击杀的玩家姓名"
     )
@@ -64,7 +64,7 @@ class WerewolfKillModel(BaseModel):
 def get_seer_model(
         agents: list[AgentBase]
 ) -> type[BaseModel]:
-    """ 定义查验模型"""
+    """ 预言家查验阶段输出格式"""
 
     class SeerModel(BaseModel):
         target: Literal[
@@ -80,8 +80,8 @@ def get_seer_model(
     return SeerModel
 
 
-class withchActionModel(BaseModel):
-    """女巫行动决策"""
+class WitchActionModel(BaseModel):
+    """女巫行动决策阶段输出格式"""
 
     use_antidote: bool = Field(
         description="是否使用解药",
@@ -100,6 +100,7 @@ class withchActionModel(BaseModel):
 
 
 def get_hunter_model(agents: list[AgentBase]) -> type[BaseModel]:
+    """ 猎人行动阶段输出格式"""
 
     class HunterModel(BaseModel):
         shoot: bool = Field(

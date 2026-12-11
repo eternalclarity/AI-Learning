@@ -10,7 +10,7 @@ MAX_GAME_ROUND = 10
 MAX_DISCUSSION_ROUND = 3
 
 
-def fromat_player_list(players: list[AgentBase]) -> str:
+def format_player_list(players: list[AgentBase]) -> str:
     """ 将玩家对象列表转换为姓名字符串 """
     return  ",".join(player.name for player in players)
 
