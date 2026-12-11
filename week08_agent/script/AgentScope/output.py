@@ -100,7 +100,7 @@ class WitchActionModel(BaseModel):
 
 
 def get_hunter_model(agents: list[AgentBase]) -> type[BaseModel]:
-    """ 猎人行动阶段输出格式"""
+    """ 猎人行动阶段输出格式 """
 
     class HunterModel(BaseModel):
         shoot: bool = Field(

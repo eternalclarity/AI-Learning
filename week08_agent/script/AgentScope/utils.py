@@ -16,7 +16,7 @@ def format_player_list(players: list[AgentBase]) -> str:
 
 
 def majority_vote(votes: dict) -> tuple:  # votes = {玩家：投给谁} -> tuple(得票最多的玩家, 票数)
-    """ 统计投票最多的玩家"""
+    """ 统计投票最多的玩家 """
 
     # 过滤弃票
     valid_votes = [
