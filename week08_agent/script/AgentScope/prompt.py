@@ -8,7 +8,7 @@ class Prompt:
     @staticmethod
     def get_role_prompt(role: str, character: str) -> str:
         trait = GameRoles.get_character_trait(character)
-        ability = GameRoles.get_character_ability(character)
+        ability = GameRoles.get_role_ability(role)
         team = GameRoles.ROLES[role]["team"]
 
         base_prompt = f"""
