@@ -59,7 +59,7 @@ class Game:
                 model_name=os.environ["LLM_MODEL_ID"],
                 api_key=os.environ["LLM_API_KEY"],
                 client_args={
-                    "base_url": os.environ["LLM_API_BASE_URL"],
+                    "base_url": os.environ["LLM_BASE_URL"],
                 },
                 stream=False
             ),
@@ -322,3 +322,89 @@ class Game:
         if metadata.get("shoot") and target in [p.name for p in targets]:
             return target
         return None
+
+    def update_alive_players(self, dead_players):
+        """ 更新存活玩家 """
+
+        dead_names = set(dead_players)
+        for attr in [
+            "alive_players",
+            "werewolves",
+            "seer",
+            "witch",
+            "hunter",
+            "villagers"
+        ]:
+            players = getattr(self, attr)
+            remaining = [
+                p for p in players
+                if p.name not in dead_names
+            ]
+            setattr(self, attr, remaining)
+
+    async def public_announce(self, content: str):
+        """ 编写公开消息方法 (死亡公告，投票结果信息）"""
+        msg = await self.moderator.announce(content)
+
+        for player in self.alive_players:
+            await player.observe(msg)
+
+    async def run_game(self, player_count: int = 6):
+
+        await self.setup_game(player_count)
+        for round_num in range(1, MAX_DISCUSSION_ROUND + 1):
+            print(f"\n --- 第{round_num}轮游戏 ---")
+
+            # 夜晚阶段
+            kill_player = await self.werewolf_phase(round_num)
+            await self.seer_phase()
+            final_killed, poisoned_player = await self.witch_phase(kill_player)
+            night_deaths = [
+                p for p in [final_killed, poisoned_player]
+                if p is not None
+            ]
+
+            self.update_alive_players(night_deaths)
+            await self.public_announce(
+                f"昨夜死亡玩家:{','.join(night_deaths)}"
+                if night_deaths else "昨夜平安无事"
+            )
+
+            # 检查胜负
+            winner = check_winner(self.alive_players, self.roles)
+            if winner:
+                await self.public_announce(winner)
+                return
+
+            # 白天阶段
+            voted_out = await self.day_phase(round_num)
+            hunter_target = await self.hunter_phase(voted_out)
+            day_deaths = [
+                p for p in [voted_out, hunter_target]
+                if p is not None
+            ]
+
+            self.update_alive_players(day_deaths)
+            await self.public_announce(
+                f"白天淘汰玩家:{','.join(day_deaths)}"
+                if day_deaths else "本轮无人淘汰"
+            )
+
+            # 检查胜负
+            winner = check_winner(self.alive_players, self.roles)
+            if winner:
+                await self.public_announce(winner)
+                return
+
+        await self.public_announce(
+            "达到最大游戏轮数，游戏结束"
+        )
+
+async def main():
+    game = Game()
+    await game.run_game(player_count=6)
+
+if __name__ == "__main__":
+   asyncio.run(main())
+
+
